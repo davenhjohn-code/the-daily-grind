@@ -80,7 +80,7 @@ function render(){
  list.innerHTML=sorted.map((b,i)=>`<article class="bean">
   <div class="bean-top"><div><div class="bean-name"><span class="rank">#${i+1}</span>${esc(b.name)}</div><div class="meta">Optimum grind: ${esc(b.grind||'Not set')}</div></div>
   <div class="score">${overall(b).toFixed(1)}<small>/5</small></div></div>
-  <div class="ratings"><span>♥ Taste <b>${Number(b.taste).toFixed(1)}</b></span><span>◷ Ease <b>${Number(b.ease).toFixed(1)}</b></span><span>😊 Smile <b>${({1:"😖",2:"🙁",3:"😐",4:"🙂",5:"😁"})[Number(b.smile??3)]||"😐"}</b></span></div>
+  <div class="ratings"><span>♥ Taste <b>${Number(b.taste).toFixed(1)}</b></span><span>◷ Ease <b>${Number(b.ease).toFixed(1)}</b></span><span>Smile <b>${({1:"😖",2:"🙁",3:"😐",4:"🙂",5:"😁"})[Number(b.smile??3)]||"😐"}</b></span></div>
   ${b.notes?`<div class="notes">${esc(b.notes)}</div>`:''}
   <div class="actions"><button class="ghost" data-edit="${b.id}">Edit</button><button class="ghost" data-delete="${b.id}">Delete</button></div>
  </article>`).join('');
