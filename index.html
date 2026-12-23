@@ -31,7 +31,7 @@ form{display:none;margin-top:16px}.form-title{font-size:18px;font-weight:750;mar
 label{display:block;font-size:13px;font-weight:650;margin:13px 0 6px}
 input[type=text],input[type=number],textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;font:inherit;background:#fff;color:var(--ink)}
 textarea{min-height:84px;resize:vertical}
-.range-line{display:flex;align-items:center;gap:12px}.range-line input{flex:1;accent-color:var(--accent)}.range-value{font-weight:750;min-width:30px;text-align:right}
+.range-line{display:flex;align-items:center;gap:12px}.range-line input{flex:1;accent-color:var(--accent)}.range-value{font-weight:750;min-width:30px;text-align:right}.smile-value{font-size:25px;min-width:36px;text-align:right}
 .form-actions{display:flex;gap:8px;margin-top:18px}.form-actions button{flex:1}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.tools button{font-size:12px;padding:10px 12px}
 footer{text-align:center;color:var(--muted);font-size:11px;margin-top:24px}
@@ -53,7 +53,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin-top:24px}
  <label for="grind">Optimum grind setting</label><input id="grind" type="text" placeholder="e.g. 18 or 17–18" maxlength="40">
  <label for="taste">Taste rating <span class="sub">(1–5)</span></label><div class="range-line"><input id="taste" type="range" min="1" max="5" step=".1" value="3"><output class="range-value" id="tasteVal">3.0</output></div>
  <label for="ease">Ease of use rating <span class="sub">(1–5)</span></label><div class="range-line"><input id="ease" type="range" min="1" max="5" step=".1" value="3"><output class="range-value" id="easeVal">3.0</output></div>
- <label for="notes">Notes</label><textarea id="notes" placeholder="Flavour, dose, yield, shot time, what worked well..."></textarea>
+ <label for="smile">How much did this coffee make you smile?</label><div class="range-line"><input id="smile" type="range" min="1" max="5" step="1" value="3"><output class="smile-value" id="smileVal" aria-live="polite">😐</output><span class="sub" id="smileLabel">It was okay</span></div>\n <label for="notes">Notes</label><textarea id="notes" placeholder="Flavour, dose, yield, shot time, what worked well..."></textarea>
  <div class="form-actions"><button type="button" class="secondary" id="cancelBtn">Cancel</button><button type="submit">Save beans</button></div>
 </form>
 <div class="tools">
@@ -80,7 +80,7 @@ function render(){
  list.innerHTML=sorted.map((b,i)=>`<article class="bean">
   <div class="bean-top"><div><div class="bean-name"><span class="rank">#${i+1}</span>${esc(b.name)}</div><div class="meta">Optimum grind: ${esc(b.grind||'Not set')}</div></div>
   <div class="score">${overall(b).toFixed(1)}<small>/5</small></div></div>
-  <div class="ratings"><span>♥ Taste <b>${Number(b.taste).toFixed(1)}</b></span><span>◷ Ease <b>${Number(b.ease).toFixed(1)}</b></span></div>
+  <div class="ratings"><span>♥ Taste <b>${Number(b.taste).toFixed(1)}</b></span><span>◷ Ease <b>${Number(b.ease).toFixed(1)}</b></span><span>😊 Smile <b>${({1:"😖",2:"🙁",3:"😐",4:"🙂",5:"😁"})[Number(b.smile??3)]||"😐"}</b></span></div>
   ${b.notes?`<div class="notes">${esc(b.notes)}</div>`:''}
   <div class="actions"><button class="ghost" data-edit="${b.id}">Edit</button><button class="ghost" data-delete="${b.id}">Delete</button></div>
  </article>`).join('');
@@ -88,15 +88,15 @@ function render(){
  list.querySelectorAll('[data-delete]').forEach(btn=>btn.addEventListener('click',()=>deleteBean(btn.dataset.delete)));
 }
 function showForm(){ $('beanForm').style.display='block';$('addBtn').style.display='none';$('beanForm').scrollIntoView({behavior:'smooth',block:'start'});$('name').focus()}
-function hideForm(){ $('beanForm').style.display='none';$('addBtn').style.display='inline-block';$('beanForm').reset();$('taste').value=3;$('ease').value=3;updateRanges();editingId=null}
-function updateRanges(){$('tasteVal').textContent=Number($('taste').value).toFixed(1);$('easeVal').textContent=Number($('ease').value).toFixed(1)}
-$('taste').addEventListener('input',updateRanges);$('ease').addEventListener('input',updateRanges);
+function hideForm(){ $('beanForm').style.display='none';$('addBtn').style.display='inline-block';$('beanForm').reset();$('taste').value=3;$('ease').value=3;$('smile').value=3;updateRanges();editingId=null}
+function updateRanges(){$('tasteVal').textContent=Number($('taste').value).toFixed(1);$('easeVal').textContent=Number($('ease').value).toFixed(1);const faces={1:['😖','Awful'],2:['🙁','Disappointing'],3:['😐','It was okay'],4:['🙂','Lovely'],5:['😁','Brilliant']};const choice=faces[Number($('smile').value)];$('smileVal').textContent=choice[0];$('smileLabel').textContent=choice[1]}
+$('taste').addEventListener('input',updateRanges);$('ease').addEventListener('input',updateRanges);$('smile').addEventListener('input',updateRanges);
 $('addBtn').addEventListener('click',()=>{editingId=null;$('formTitle').textContent='Add a coffee';showForm()});
 $('cancelBtn').addEventListener('click',hideForm);
-function editBean(id){const b=beans.find(x=>x.id===id);if(!b)return;editingId=id;$('formTitle').textContent='Edit coffee';$('name').value=b.name;$('grind').value=b.grind||'';$('taste').value=b.taste;$('ease').value=b.ease;$('notes').value=b.notes||'';updateRanges();showForm()}
+function editBean(id){const b=beans.find(x=>x.id===id);if(!b)return;editingId=id;$('formTitle').textContent='Edit coffee';$('name').value=b.name;$('grind').value=b.grind||'';$('taste').value=b.taste;$('ease').value=b.ease;$('smile').value=b.smile??3;$('notes').value=b.notes||'';updateRanges();showForm()}
 function deleteBean(id){const b=beans.find(x=>x.id===id);if(b&&confirm(`Delete ${b.name}?`)){beans=beans.filter(x=>x.id!==id);persist()}}
-$('beanForm').addEventListener('submit',e=>{e.preventDefault();const record={id:editingId||String(Date.now())+'-'+Math.random().toString(16).slice(2),name:$('name').value.trim(),grind:$('grind').value.trim(),taste:Number($('taste').value),ease:Number($('ease').value),notes:$('notes').value.trim()};if(!record.name)return;if(editingId){beans=beans.map(b=>b.id===editingId?record:b)}else beans.push(record);persist();hideForm()});
-$('exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(beans,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='bean-side-backup.json';a.click();URL.revokeObjectURL(url)});
+$('beanForm').addEventListener('submit',e=>{e.preventDefault();const record={id:editingId||String(Date.now())+'-'+Math.random().toString(16).slice(2),name:$('name').value.trim(),grind:$('grind').value.trim(),taste:Number($('taste').value),ease:Number($('ease').value),smile:Number($('smile').value),notes:$('notes').value.trim()};if(!record.name)return;if(editingId){beans=beans.map(b=>b.id===editingId?record:b)}else beans.push(record);persist();hideForm()});
+$('exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(beans,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='daily-grind-backup.json';a.click();URL.revokeObjectURL(url)});
 $('importBtn').addEventListener('click',()=>$('importFile').click());
 $('importFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!Array.isArray(data)||!data.every(b=>b&&b.name&&Number.isFinite(Number(b.taste))&&Number.isFinite(Number(b.ease))))throw Error();if(confirm('Import this backup? It will replace the beans currently saved on this device.')){beans=data.map(b=>({...b,id:String(b.id||Date.now()+Math.random())}));persist()}}catch(err){alert('That file does not look like a valid The Daily Grind backup.')}e.target.value=''});
 render();updateRanges();
