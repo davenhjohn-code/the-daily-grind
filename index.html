@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#26382f">
+<title>Bean Side</title>
+<style>
+:root{--ink:#26382f;--muted:#718078;--paper:#f6f5ef;--card:#fff;--line:#e5e7df;--accent:#426653;--soft:#e9efe9;--gold:#b98736}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--ink);color:#fff;padding:24px 20px 22px;border-radius:0 0 24px 24px}
+.wrap{max-width:680px;margin:auto;padding:0 16px 36px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:27px;margin:0;font-weight:750;letter-spacing:-.7px}header p{margin:6px 0 0;color:#d5ded7;font-size:13px}
+main{padding-top:18px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.stat,.panel,.bean{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px}
+.stat strong{display:block;font-size:25px;letter-spacing:-.5px}.stat span{font-size:12px;color:var(--muted)}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 10px}
+h2{font-size:17px;margin:0}.sub{font-size:12px;color:var(--muted)}
+button{border:0;border-radius:12px;background:var(--accent);color:#fff;padding:12px 15px;font-weight:650;font-size:14px;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--ink)}button.ghost{background:transparent;color:var(--muted);padding:8px}
+button.danger{background:#f7e9e6;color:#9b4536}
+.bean{margin-bottom:10px;padding:15px}.bean-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.bean-name{font-weight:750;font-size:16px}.rank{color:var(--gold);font-weight:750;font-size:13px;margin-right:6px}
+.score{font-size:21px;font-weight:750;white-space:nowrap}.score small{font-size:10px;color:var(--muted);font-weight:500}
+.meta{font-size:12px;color:var(--muted);margin-top:5px}.ratings{display:flex;gap:14px;margin-top:12px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.notes{font-size:13px;line-height:1.4;margin-top:10px;color:#47564d;white-space:pre-wrap}
+.actions{display:flex;justify-content:flex-end;gap:4px;margin-top:8px}
+.empty{text-align:center;padding:28px 14px;color:var(--muted);font-size:14px}
+form{display:none;margin-top:16px}.form-title{font-size:18px;font-weight:750;margin:0 0 15px}
+label{display:block;font-size:13px;font-weight:650;margin:13px 0 6px}
+input[type=text],input[type=number],textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+.range-line{display:flex;align-items:center;gap:12px}.range-line input{flex:1;accent-color:var(--accent)}.range-value{font-weight:750;min-width:30px;text-align:right}
+.form-actions{display:flex;gap:8px;margin-top:18px}.form-actions button{flex:1}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.tools button{font-size:12px;padding:10px 12px}
+footer{text-align:center;color:var(--muted);font-size:11px;margin-top:24px}
+@media(min-width:600px){.wrap{padding-left:22px;padding-right:22px}header{padding-left:max(22px,calc((100% - 636px)/2));padding-right:max(22px,calc((100% - 636px)/2))}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><h1>☕ Bean Side</h1><p>Your personal coffee bean notebook</p></div><span style="font-size:27px">◉</span></div></header>
+<div class="wrap"><main>
+<div class="stats">
+ <div class="stat"><strong id="beanCount">0</strong><span>Beans tried</span></div>
+ <div class="stat"><strong id="topScore">—</strong><span>Best overall score</span></div>
+</div>
+<div class="section-head"><div><h2>Your rankings</h2><div class="sub">Taste and ease, weighted equally</div></div><button id="addBtn">＋ Add beans</button></div>
+<div id="beanList"></div>
+<form id="beanForm" class="panel">
+ <div class="form-title" id="formTitle">Add a coffee</div>
+ <label for="name">Bean name</label><input id="name" type="text" placeholder="e.g. Union Revelation" required maxlength="100">
+ <label for="grind">Optimum grind setting</label><input id="grind" type="text" placeholder="e.g. 18 or 17–18" maxlength="40">
+ <label for="taste">Taste rating <span class="sub">(1–5)</span></label><div class="range-line"><input id="taste" type="range" min="1" max="5" step=".1" value="3"><output class="range-value" id="tasteVal">3.0</output></div>
+ <label for="ease">Ease of use rating <span class="sub">(1–5)</span></label><div class="range-line"><input id="ease" type="range" min="1" max="5" step=".1" value="3"><output class="range-value" id="easeVal">3.0</output></div>
+ <label for="notes">Notes</label><textarea id="notes" placeholder="Flavour, dose, yield, shot time, what worked well..."></textarea>
+ <div class="form-actions"><button type="button" class="secondary" id="cancelBtn">Cancel</button><button type="submit">Save beans</button></div>
+</form>
+<div class="tools">
+ <button class="secondary" id="exportBtn">Export backup</button>
+ <button class="secondary" id="importBtn">Import backup</button>
+ <input id="importFile" type="file" accept="application/json,.json" hidden>
+</div>
+<footer>Your records are saved on this device in this browser. Export a backup if you change phones or browsers.</footer>
+</main></div>
+<script>
+const KEY='bean-side-records-v1';
+let beans=[];let editingId=null;
+const $=id=>document.getElementById(id);
+try{beans=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(beans))beans=[]}catch(e){beans=[]}
+function persist(){localStorage.setItem(KEY,JSON.stringify(beans));render()}
+function overall(b){return (Number(b.taste)+Number(b.ease))/2}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ const sorted=[...beans].sort((a,b)=>overall(b)-overall(a)||Number(b.taste)-Number(a.taste));
+ $('beanCount').textContent=beans.length;
+ $('topScore').textContent=sorted.length?overall(sorted[0]).toFixed(1):'—';
+ const list=$('beanList');
+ if(!sorted.length){list.innerHTML='<div class="panel empty">No beans added yet.<br>Start by recording the coffee you are drinking.</div>';return}
+ list.innerHTML=sorted.map((b,i)=>`<article class="bean">
+  <div class="bean-top"><div><div class="bean-name"><span class="rank">#${i+1}</span>${esc(b.name)}</div><div class="meta">Optimum grind: ${esc(b.grind||'Not set')}</div></div>
+  <div class="score">${overall(b).toFixed(1)}<small>/5</small></div></div>
+  <div class="ratings"><span>♥ Taste <b>${Number(b.taste).toFixed(1)}</b></span><span>◷ Ease <b>${Number(b.ease).toFixed(1)}</b></span></div>
+  ${b.notes?`<div class="notes">${esc(b.notes)}</div>`:''}
+  <div class="actions"><button class="ghost" data-edit="${b.id}">Edit</button><button class="ghost" data-delete="${b.id}">Delete</button></div>
+ </article>`).join('');
+ list.querySelectorAll('[data-edit]').forEach(btn=>btn.addEventListener('click',()=>editBean(btn.dataset.edit)));
+ list.querySelectorAll('[data-delete]').forEach(btn=>btn.addEventListener('click',()=>deleteBean(btn.dataset.delete)));
+}
+function showForm(){ $('beanForm').style.display='block';$('addBtn').style.display='none';$('beanForm').scrollIntoView({behavior:'smooth',block:'start'});$('name').focus()}
+function hideForm(){ $('beanForm').style.display='none';$('addBtn').style.display='inline-block';$('beanForm').reset();$('taste').value=3;$('ease').value=3;updateRanges();editingId=null}
+function updateRanges(){$('tasteVal').textContent=Number($('taste').value).toFixed(1);$('easeVal').textContent=Number($('ease').value).toFixed(1)}
+$('taste').addEventListener('input',updateRanges);$('ease').addEventListener('input',updateRanges);
+$('addBtn').addEventListener('click',()=>{editingId=null;$('formTitle').textContent='Add a coffee';showForm()});
+$('cancelBtn').addEventListener('click',hideForm);
+function editBean(id){const b=beans.find(x=>x.id===id);if(!b)return;editingId=id;$('formTitle').textContent='Edit coffee';$('name').value=b.name;$('grind').value=b.grind||'';$('taste').value=b.taste;$('ease').value=b.ease;$('notes').value=b.notes||'';updateRanges();showForm()}
+function deleteBean(id){const b=beans.find(x=>x.id===id);if(b&&confirm(`Delete ${b.name}?`)){beans=beans.filter(x=>x.id!==id);persist()}}
+$('beanForm').addEventListener('submit',e=>{e.preventDefault();const record={id:editingId||String(Date.now())+'-'+Math.random().toString(16).slice(2),name:$('name').value.trim(),grind:$('grind').value.trim(),taste:Number($('taste').value),ease:Number($('ease').value),notes:$('notes').value.trim()};if(!record.name)return;if(editingId){beans=beans.map(b=>b.id===editingId?record:b)}else beans.push(record);persist();hideForm()});
+$('exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(beans,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='bean-side-backup.json';a.click();URL.revokeObjectURL(url)});
+$('importBtn').addEventListener('click',()=>$('importFile').click());
+$('importFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!Array.isArray(data)||!data.every(b=>b&&b.name&&Number.isFinite(Number(b.taste))&&Number.isFinite(Number(b.ease))))throw Error();if(confirm('Import this backup? It will replace the beans currently saved on this device.')){beans=data.map(b=>({...b,id:String(b.id||Date.now()+Math.random())}));persist()}}catch(err){alert('That file does not look like a valid Bean Side backup.')}e.target.value=''});
+render();updateRanges();
+</script>
+</body></html>
