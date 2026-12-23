@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#26382f">
-<title>Bean Side</title>
+<title>The Daily Grind</title>
 <style>
 :root{--ink:#26382f;--muted:#718078;--paper:#f6f5ef;--card:#fff;--line:#e5e7df;--accent:#426653;--soft:#e9efe9;--gold:#b98736}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -39,7 +39,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin-top:24px}
 </style>
 </head>
 <body>
-<header><div class="top"><div><h1>☕ Bean Side</h1><p>Your personal coffee bean notebook</p></div><span style="font-size:27px">◉</span></div></header>
+<header><div class="top"><div><h1>☕ The Daily Grind</h1><p>Your personal coffee bean notebook</p></div><span style="font-size:27px">◉</span></div></header>
 <div class="wrap"><main>
 <div class="stats">
  <div class="stat"><strong id="beanCount">0</strong><span>Beans tried</span></div>
@@ -98,7 +98,7 @@ function deleteBean(id){const b=beans.find(x=>x.id===id);if(b&&confirm(`Delete $
 $('beanForm').addEventListener('submit',e=>{e.preventDefault();const record={id:editingId||String(Date.now())+'-'+Math.random().toString(16).slice(2),name:$('name').value.trim(),grind:$('grind').value.trim(),taste:Number($('taste').value),ease:Number($('ease').value),notes:$('notes').value.trim()};if(!record.name)return;if(editingId){beans=beans.map(b=>b.id===editingId?record:b)}else beans.push(record);persist();hideForm()});
 $('exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(beans,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='bean-side-backup.json';a.click();URL.revokeObjectURL(url)});
 $('importBtn').addEventListener('click',()=>$('importFile').click());
-$('importFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!Array.isArray(data)||!data.every(b=>b&&b.name&&Number.isFinite(Number(b.taste))&&Number.isFinite(Number(b.ease))))throw Error();if(confirm('Import this backup? It will replace the beans currently saved on this device.')){beans=data.map(b=>({...b,id:String(b.id||Date.now()+Math.random())}));persist()}}catch(err){alert('That file does not look like a valid Bean Side backup.')}e.target.value=''});
+$('importFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!Array.isArray(data)||!data.every(b=>b&&b.name&&Number.isFinite(Number(b.taste))&&Number.isFinite(Number(b.ease))))throw Error();if(confirm('Import this backup? It will replace the beans currently saved on this device.')){beans=data.map(b=>({...b,id:String(b.id||Date.now()+Math.random())}));persist()}}catch(err){alert('That file does not look like a valid The Daily Grind backup.')}e.target.value=''});
 render();updateRanges();
 </script>
 </body></html>
