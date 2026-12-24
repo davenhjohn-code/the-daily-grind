@@ -1,0 +1,15 @@
+{
+  "name": "The Daily Grind",
+  "short_name": "Daily Grind",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f5ef",
+  "theme_color": "#26382f",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
